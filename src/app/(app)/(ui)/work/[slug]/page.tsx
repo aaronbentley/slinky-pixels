@@ -4,6 +4,7 @@
 import Composer from '@/components/composer'
 import DetailsList from '@/components/details-list'
 import GetInTouch from '@/components/get-in-touch'
+import { JsonLd } from '@/components/json-ld'
 import Link from '@/components/link'
 import PageCover from '@/components/page-cover'
 import PageHero from '@/components/page-hero'
@@ -15,8 +16,10 @@ import {
     resolveDocumentReferenceURL,
     resolveMenuLinks
 } from '@/lib/helpers'
+import { buildWorkJsonLd } from '@/lib/json-ld'
 import { buildMetadata } from '@/lib/metadata'
 import { cn } from '@/lib/utils'
+import { urlFor } from '@/sanity/lib/image'
 import { sanityFetch } from '@/sanity/lib/live'
 import { MENU_QUERY, WORK_PATHS_QUERY, WORK_QUERY } from '@/sanity/lib/queries'
 import {
@@ -68,10 +71,11 @@ export const generateMetadata = async ({
 }
 
 const Work = async ({ params }: PageProps<'/work/[slug]'>) => {
+    const { slug } = await params
     const [{ data: work }, { data: menu }] = await Promise.all([
         sanityFetch({
             query: WORK_QUERY,
-            params: await params
+            params: { slug }
         }),
         sanityFetch({
             query: MENU_QUERY,
@@ -151,8 +155,28 @@ const Work = async ({ params }: PageProps<'/work/[slug]'>) => {
         />
     )
 
+    const jsonLd = buildWorkJsonLd({
+        slug,
+        title: work.title ?? '',
+        description: work.seo?.seoDescription ?? work.subtitle,
+        date: work.date,
+        image: work.image?.asset
+            ? urlFor(work.image)
+                  .width(1600)
+                  .height(900)
+                  .fit('crop')
+                  .format('jpg')
+                  .quality(80)
+                  .url()
+            : null,
+        url: work.url,
+        role: work.role,
+        uses: work.uses
+    })
+
     return (
         <>
+            <JsonLd data={jsonLd} />
             <PageHero
                 eyebrow={
                     <Breadcrumb aria-label='Breadcrumb'>

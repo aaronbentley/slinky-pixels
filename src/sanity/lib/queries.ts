@@ -248,6 +248,7 @@ export const WORK_QUERY = defineQuery(`
         projectType,
         role,
         period,
+        date,
         credits[] {
             _key,
             role,

@@ -2,7 +2,9 @@
  * SlinkyPixels : frontpage
  */
 import Composer from '@/components/composer'
+import { JsonLd } from '@/components/json-ld'
 import Slinky from '@/components/slinky'
+import { buildSiteJsonLd } from '@/lib/json-ld'
 import { buildMetadata } from '@/lib/metadata'
 import { sanityFetch } from '@/sanity/lib/live'
 import { PAGE_QUERY } from '@/sanity/lib/queries'
@@ -43,6 +45,7 @@ const Frontpage = async () => {
 
     return (
         <>
+            <JsonLd data={buildSiteJsonLd()} />
             <Slinky preset='home' />
             <Composer
                 content={frontPage?.content}
